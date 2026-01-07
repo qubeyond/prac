@@ -8,7 +8,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-    add_compile_options(-Wall -Wextra -Wpedantic -Werror -O2)
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+endif()
+
+if(ENABLE_COVERAGE)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        add_compile_options(--coverage -O0 -g)
+        add_link_options(--coverage)
+    else()
+        add_compile_options(-O2)
+    endif()
 endif()
 
 include(Dependencies)
