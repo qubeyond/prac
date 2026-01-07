@@ -9,8 +9,8 @@ function(create_dbms_test NAME SOURCES LIBS)
     )
 
     target_include_directories(${NAME} PRIVATE 
-        "${PROJECT_SOURCE_DIR}/libs/storage/include"
-        "${PROJECT_SOURCE_DIR}/libs/engine/include"
+        "${PROJECT_SOURCE_DIR}/libs/common/include"
+        "${PROJECT_SOURCE_DIR}/libs/db/include"
         "${PROJECT_SOURCE_DIR}/libs/cli/include"
     )
 

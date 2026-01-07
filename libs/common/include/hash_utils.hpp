@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string_view>
 
-namespace storage {
+namespace common {
 
 uint32_t murmur_hash_32(std::string_view key, uint32_t seed = 0xADC83B19);
 
@@ -13,4 +13,4 @@ struct MurmurHasher {
     }
 };
 
-}  // namespace storage
+}  // namespace common

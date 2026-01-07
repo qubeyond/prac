@@ -14,11 +14,17 @@ FetchContent_Declare(
     GIT_TAG        v1.12.0 
 )
 
-# Google Test
-FetchContent_Declare(
-    googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        v1.14.0
-)
-
-FetchContent_MakeAvailable(json spdlog googletest)
+if(BUILD_TESTING)
+    # Google Test
+    FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG        v1.14.0
+    )
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    
+    FetchContent_MakeAvailable(json spdlog googletest)
+else()
+    FetchContent_MakeAvailable(json spdlog)
+endif()

@@ -28,8 +28,8 @@ if(BUILD_TESTING)
     include(Tests)
 endif()
 
-add_subdirectory(libs/storage)
-add_subdirectory(libs/engine)
+add_subdirectory(libs/common)
+add_subdirectory(libs/db)
 add_subdirectory(libs/cli)
 
 if(BUILD_TESTING)

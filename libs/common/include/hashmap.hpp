@@ -9,7 +9,7 @@
 
 #include "hash_utils.hpp"
 
-namespace storage {
+namespace common {
 
 template <typename V, typename Hash = MurmurHasher>
 class HashMap {
@@ -148,4 +148,4 @@ class HashMap {
     }
 };
 
-}  // namespace storage
+}  // namespace common

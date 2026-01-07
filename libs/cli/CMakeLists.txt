@@ -13,7 +13,7 @@ target_include_directories(dbms_cli_lib PUBLIC
 )
 
 target_link_libraries(dbms_cli_lib PUBLIC 
-    dbms_engine
+    dbms_db
 )
 
 add_executable(no_sql_dbms "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")

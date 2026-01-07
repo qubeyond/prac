@@ -8,7 +8,7 @@
 
 #include "hashmap.hpp"
 
-using namespace storage;
+using namespace common;
 
 TEST(HashMapTest, PutAndGet) {
     HashMap<int> map;

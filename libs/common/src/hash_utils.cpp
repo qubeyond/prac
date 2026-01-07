@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace storage {
+namespace common {
 
 uint32_t murmur_hash_32(std::string_view key, uint32_t seed) {
     const uint8_t* data = reinterpret_cast<const uint8_t*>(key.data());
@@ -54,4 +54,4 @@ uint32_t murmur_hash_32(std::string_view key, uint32_t seed) {
     return h1;
 }
 
-}  // namespace storage
+}  // namespace common
