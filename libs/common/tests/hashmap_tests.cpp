@@ -6,7 +6,7 @@
 #include <thread>
 #include <vector>
 
-#include "hashmap.hpp"
+#include "common/hashmap.hpp"
 
 using namespace common;
 
@@ -153,4 +153,24 @@ TEST(HashMapTest, CustomHasher) {
     HashMap<int, SimpleHasher> map;
     map.put("abc", 123);
     EXPECT_EQ(map.get("abc"), 123);
+}
+
+TEST(HashMapTest, RemoveWithCollisionCoverage) {
+    struct CollisionHasher {
+        size_t operator()(std::string_view) const {
+            return 42;
+        }
+    };
+
+    HashMap<int, CollisionHasher> map;
+    map.put("key1", 1);
+    map.put("key2", 2);
+    map.put("key3", 3);
+
+    EXPECT_TRUE(map.remove("key1"));
+
+    EXPECT_EQ(map.size(), 2);
+    EXPECT_EQ(map.get("key2"), 2);
+    EXPECT_EQ(map.get("key3"), 3);
+    EXPECT_FALSE(map.get("key1").has_value());
 }

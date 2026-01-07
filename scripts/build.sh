@@ -39,14 +39,24 @@ cmake .. -DBUILD_TESTING=$BUILD_TESTS -DENABLE_COVERAGE=$( [ "$GEN_REPORT" = tru
 cmake --build . --target format
 cmake --build . -- -j$(nproc)
 
+if [ "$GEN_REPORT" = true ]; then
+  lcov --directory . --zerocounters
+fi
+
 if [ "$RUN_TESTS" = true ]; then
   ctest --output-on-failure
 fi
 
 if [ "$GEN_REPORT" = true ]; then
-  lcov --capture --directory . --output-file coverage.info --ignore-errors mismatch,unused
-  lcov --remove coverage.info '/usr/*' '*/tests/*' '*/_deps/*' '*/build/*' --output-file coverage.filtered.info --ignore-errors mismatch,unused
-  genhtml coverage.filtered.info --output-directory coverage_report --ignore-errors mismatch
-  
+  lcov --capture --directory . --output-file coverage.info \
+       --ignore-errors mismatch,unused,negative
+
+  lcov --remove coverage.info '/usr/*' '*/tests/*' '*/_deps/*' '*/build/*' \
+       --output-file coverage.filtered.info \
+       --ignore-errors mismatch,unused,negative,source
+
+  genhtml coverage.filtered.info --output-directory coverage_report \
+          --ignore-errors mismatch,source
+
   echo "Report: $BUILD_DIR/coverage_report/index.html"
 fi
