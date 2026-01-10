@@ -1,10 +1,10 @@
 #pragma once
-
 #include <filesystem>
 #include <memory>
-#include <nlohmann/json_fwd.hpp>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace db::storage {
 
@@ -19,12 +19,14 @@ class Collection {
 
     Collection(const Collection&) = delete;
     Collection& operator=(const Collection&) = delete;
-
     Collection(Collection&&) noexcept;
     Collection& operator=(Collection&&) noexcept;
 
     std::string insert(json doc);
     std::optional<json> get(const std::string& id) const;
+    std::vector<json> find(const json& query) const;
+    size_t delete_many(const json& query);
+
     bool remove(const std::string& id);
     void load();
     void flush();

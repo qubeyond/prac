@@ -5,7 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include "db/storage/collection.hpp"
-#include "db/utils/id_generator.hpp"
+#include "db/storage/utils/id_generator.hpp"
 
 using namespace db::storage;
 namespace fs = std::filesystem;
@@ -98,7 +98,7 @@ TEST_F(CollectionTest, MoveAssignment) {
     col1.insert({{"x", 1}});
 
     Collection col2(test_path.string() + ".2", std::make_unique<UlidGenerator>());
-    col2 = std::move(col1);  // Покрываем operator=(Collection&&)
+    col2 = std::move(col1);
 
     EXPECT_EQ(col2.size(), 1);
 }
@@ -107,13 +107,12 @@ TEST_F(CollectionTest, RemoveExistingAndNonExisting) {
     Collection col(test_path, std::make_unique<UlidGenerator>());
     auto id = col.insert({{"a", 1}});
 
-    EXPECT_TRUE(col.remove(id));   // Покрываем удаление (true)
-    EXPECT_FALSE(col.remove(id));  // Покрываем удаление (false)
+    EXPECT_TRUE(col.remove(id));
+    EXPECT_FALSE(col.remove(id));
     EXPECT_EQ(col.size(), 0);
 }
 
 TEST_F(CollectionTest, LoadThrowsOnInvalidFormat) {
-    // Покрываем throw std::runtime_error("Expected JSON array")
     {
         std::ofstream out(test_path);
         out << "{\"not_an_array\": true}";
@@ -123,10 +122,9 @@ TEST_F(CollectionTest, LoadThrowsOnInvalidFormat) {
 }
 
 TEST_F(CollectionTest, LoadThrowsOnParseError) {
-    // Покрываем блок catch (const std::exception& e)
     {
         std::ofstream out(test_path);
-        out << "[ { \"incomplete\": ";  // Битая структура JSON
+        out << "[ { \"incomplete\": ";
     }
     Collection col(test_path, std::make_unique<UlidGenerator>());
     EXPECT_THROW(col.load(), std::runtime_error);

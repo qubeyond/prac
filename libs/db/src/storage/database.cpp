@@ -6,7 +6,7 @@
 
 #include "common/hashmap.hpp"
 #include "db/storage/collection.hpp"
-#include "db/utils/id_generator.hpp"
+#include "db/storage/utils/id_generator.hpp"
 
 namespace db::storage {
 

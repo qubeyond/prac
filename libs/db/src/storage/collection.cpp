@@ -4,8 +4,9 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 
+#include "db/query/matcher.hpp"
 #include "db/storage/file_manager.hpp"
-#include "db/utils/id_generator.hpp"
+#include "db/storage/utils/id_generator.hpp"
 
 namespace db::storage {
 
@@ -28,18 +29,14 @@ Collection::Collection(Collection&&) noexcept = default;
 Collection& Collection::operator=(Collection&&) noexcept = default;
 
 std::string Collection::insert(json doc) {
-    if (!doc.is_object()) {
-        throw std::invalid_argument("Document must be a JSON object");
-    }
+    if (!doc.is_object()) throw std::invalid_argument("Document is not an object");
 
-    std::string id;
-    if (doc.contains("_id") && doc["_id"].is_string()) {
-        id = doc["_id"].get<std::string>();
-    } else {
-        id = pimpl_->id_gen->generate();
-        doc["_id"] = id;
-    }
+    std::string id = (doc.contains("_id") && doc["_id"].is_string()) ? doc["_id"].get<std::string>()
+                                                                     : pimpl_->id_gen->generate();
 
+    if (pimpl_->storage.get(id)) throw std::runtime_error("ID already exists: " + id);
+
+    doc["_id"] = id;
     pimpl_->storage.put(id, std::move(doc));
     return id;
 }
@@ -89,6 +86,30 @@ void Collection::flush() {
 
 size_t Collection::size() const {
     return pimpl_->storage.size();
+}
+
+std::vector<nlohmann::json> Collection::find(const json& query) const {
+    if (query.is_object() && query.size() == 1 && query.contains("_id") &&
+        query["_id"].is_string()) {
+        auto doc = pimpl_->storage.get(query["_id"].get<std::string>());
+        return doc ? std::vector<json>{*doc} : std::vector<json>{};
+    }
+
+    auto matcher = query::QueryEngine::parse(query);
+    std::vector<json> results;
+    for (auto& item : pimpl_->storage.items()) {
+        if (matcher->matches(item.value)) results.push_back(item.value);
+    }
+    return results;
+}
+
+size_t Collection::delete_many(const json& query) {
+    auto targets = find(query);
+    size_t count = 0;
+    for (const auto& doc : targets) {
+        if (pimpl_->storage.remove(doc["_id"].get<std::string>())) count++;
+    }
+    return count;
 }
 
 }  // namespace db::storage
