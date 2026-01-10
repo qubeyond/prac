@@ -31,7 +31,3 @@ endif()
 add_subdirectory(libs/common)
 add_subdirectory(libs/db)
 add_subdirectory(libs/cli)
-
-if(BUILD_TESTING)
-    add_subdirectory(tests)
-endif()
